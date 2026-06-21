@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DD Register">
+<meta name="theme-color" content="#922b21">
+<title>The Anchor Pharmacy — DD Register</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #c0392b; --red-dark: #922b21; --red-light: #fadbd8;
+    --green: #1e7e34; --green-light: #d5f5e3;
+    --amber: #e67e22; --amber-light: #fdebd0;
+    --bg: #f5f2ee; --surface: #fff; --surface2: #faf9f7;
+    --border: #ddd8d0; --text: #1a1612; --text-muted: #6b6560;
+    --mono: 'IBM Plex Mono', monospace; --sans: 'IBM Plex Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  .header {
+    background: var(--red-dark); color: white; padding: 0 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: auto; min-height: 56px; position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25); flex-wrap: wrap; gap: 6px;
+    padding: 8px 12px;
+  }
+  .header-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+  .header-icon { width: 28px; height: 28px; background: rgba(255,255,255,0.15); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+  .hname { font-size: 12px; font-weight: 600; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hsub { font-size: 9px; opacity: .7; font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tab-bar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .tab { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer; border: none; background: transparent; color: rgba(255,255,255,0.7); transition: all .2s; }
+  .tab.active { background: rgba(255,255,255,0.2); color: white; }
+  .tab:hover:not(.active) { background: rgba(255,255,255,0.1); color: white; }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 32px 16px 80px; }
+
+  .form-card { background: var(--surface); border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08),0 4px 20px rgba(0,0,0,.06); overflow: hidden; border: 1px solid var(--border); }
+  .form-banner { background: linear-gradient(135deg,var(--red-dark),var(--red)); padding: 24px 32px; color: white; border-bottom: 4px solid var(--amber); }
+  .form-banner h2 { font-size: 20px; font-weight: 600; margin-bottom: 3px; }
+  .form-banner p { font-size: 12px; opacity: .85; font-family: var(--mono); }
+  .badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3); border-radius: 20px; padding: 3px 10px; font-size: 11px; font-family: var(--mono); margin-top: 8px; }
+
+  .form-body { padding: 28px 32px; }
+  .section-title { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--red); font-family: var(--mono); margin-bottom: 16px; padding-bottom: 7px; border-bottom: 1px solid var(--red-light); }
+
+  .fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 26px; }
+  .fields-grid.c3 { grid-template-columns: 1fr 1fr 1fr; }
+  .fields-grid.c4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  .fields-grid.c1 { grid-template-columns: 1fr; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.full { grid-column: 1/-1; }
+
+  label { font-size: 11px; font-weight: 500; color: var(--text-muted); font-family: var(--mono); letter-spacing: .02em; }
+  label .req { color: var(--red); }
+  input, select, textarea { font-family: var(--sans); font-size: 14px; padding: 9px 13px; border: 1.5px solid var(--border); border-radius: 7px; background: var(--surface2); color: var(--text); transition: border-color .15s,box-shadow .15s; outline: none; width: 100%; }
+  input:focus, select:focus, textarea:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(192,57,43,.1); background: white; }
+  input[readonly] { background: #f0ede8; color: var(--text-muted); cursor: default; }
+  textarea { resize: vertical; min-height: 72px; }
+  select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6560' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 34px; }
+
+  /* Balance preview box */
+  .balance-box {
+    background: linear-gradient(135deg,#1a1612,#2d2520);
+    border-radius: 10px; padding: 16px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 26px; gap: 12px; flex-wrap: wrap;
+  }
+  .balance-box .bl-label { font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .08em; }
+  .balance-box .bl-drug { font-size: 16px; font-weight: 600; color: white; margin-top: 2px; }
+  .balance-box .bl-right { text-align: right; }
+  .balance-box .bl-num { font-family: var(--mono); font-size: 28px; font-weight: 600; line-height: 1; }
+  .balance-box .bl-num.positive { color: #2ecc71; }
+  .balance-box .bl-num.zero { color: #f39c12; }
+  .balance-box .bl-num.low { color: #e74c3c; }
+  .balance-box .bl-after { font-family: var(--mono); font-size: 13px; margin-top: 4px; }
+  .balance-box .bl-after.positive { color: #2ecc71; }
+  .balance-box .bl-after.zero { color: #f39c12; }
+  .balance-box .bl-after.low { color: #e74c3c; }
+
+  /* Upload */
+  .upload-zone { border: 2px dashed var(--border); border-radius: 10px; padding: 28px; text-align: center; cursor: pointer; transition: all .2s; background: var(--surface2); position: relative; }
+  .upload-zone:hover,.upload-zone.drag-over { border-color: var(--red); background: var(--red-light); }
+  .upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; padding: 0; border: none; background: none; }
+  .upload-icon { font-size: 32px; margin-bottom: 8px; }
+  .upload-zone h4 { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .upload-zone p { font-size: 11px; color: var(--text-muted); font-family: var(--mono); }
+  .image-previews { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .preview-item { position: relative; width: 86px; height: 86px; border-radius: 8px; overflow: hidden; border: 2px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,.1); }
+  .preview-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .preview-remove { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; background: rgba(0,0,0,.6); color: white; border: none; border-radius: 50%; cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .preview-label { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,.55); color: white; font-size: 9px; padding: 2px 4px; font-family: var(--mono); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Footer */
+  .form-footer { display: flex; align-items: center; justify-content: space-between; padding: 18px 32px; background: var(--surface2); border-top: 1px solid var(--border); }
+  .submit-btn { background: var(--red); color: white; border: none; padding: 11px 28px; border-radius: 7px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: var(--sans); transition: background .2s,transform .1s; display: flex; align-items: center; gap: 8px; }
+  .submit-btn:hover { background: var(--red-dark); }
+  .submit-btn:active { transform: scale(.98); }
+  .clear-btn { background: none; border: 1.5px solid var(--border); padding: 10px 18px; border-radius: 7px; font-size: 13px; cursor: pointer; color: var(--text-muted); font-family: var(--sans); transition: all .2s; }
+  .clear-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* Toast */
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: #1a1612; color: white; padding: 11px 22px; border-radius: 8px; font-size: 13px; font-family: var(--mono); box-shadow: 0 4px 20px rgba(0,0,0,.3); transition: transform .3s ease; z-index: 999; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { background: var(--green); }
+  .toast.error { background: var(--red-dark); }
+
+  /* Sheet */
+  #sheet-view { display: none; }
+  .sheet-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+  .sheet-toolbar h3 { font-size: 16px; font-weight: 600; }
+  .stat-chips { display: flex; gap: 10px; flex-wrap: wrap; }
+  .stat-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 4px 13px; font-size: 12px; font-family: var(--mono); color: var(--text-muted); }
+  .stat-chip strong { color: var(--text); }
+  .stat-chip.green { background: var(--green-light); border-color: #a9dfbf; }
+  .stat-chip.green strong { color: var(--green); }
+
+  .sheet-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  table { width: 100%; border-collapse: collapse; background: white; font-size: 12px; min-width: 900px; }
+  thead tr { background: #1a1612; color: white; }
+  thead th { padding: 10px 13px; text-align: left; font-family: var(--mono); font-size: 10px; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; font-weight: 500; }
+  thead th.col-balance { background: #2d2520; color: #2ecc71; }
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:hover { background: var(--surface2); }
+  tbody td { padding: 10px 13px; vertical-align: middle; }
+  .td-id { font-family: var(--mono); color: var(--text-muted); font-size: 11px; }
+  .td-drug { font-weight: 600; }
+
+  /* Balance cell */
+  .bal-cell { font-family: var(--mono); font-weight: 700; font-size: 14px; }
+  .bal-cell.pos { color: var(--green); }
+  .bal-cell.zero { color: var(--amber); }
+  .bal-cell.neg { color: var(--red); }
+
+  /* Received/Dispensed cells */
+  .rcv-cell { font-family: var(--mono); color: var(--green); font-weight: 600; }
+  .dsp-cell { font-family: var(--mono); color: var(--red); font-weight: 600; }
+
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-family: var(--mono); font-weight: 500; }
+  .pill-in { background: var(--green-light); color: var(--green); }
+  .pill-out { background: var(--red-light); color: var(--red-dark); }
+  .pill-adj { background: var(--amber-light); color: #935116; }
+
+  .td-img { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); cursor: pointer; }
+  .td-img-none { color: var(--border); font-size: 18px; }
+
+  .empty-state { text-align: center; padding: 56px 20px; color: var(--text-muted); }
+  .empty-state .es-icon { font-size: 44px; margin-bottom: 10px; }
+  .empty-state p { font-size: 13px; font-family: var(--mono); }
+
+  .export-btn { background: var(--green); color: white; border: none; padding: 9px 18px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: var(--sans); display: flex; align-items: center; gap: 6px; transition: background .2s; }
+  .export-btn:hover { background: #155724; }
+
+  /* Drug filter pills */
+  .drug-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .drug-pill { padding: 4px 13px; border-radius: 20px; font-size: 12px; font-family: var(--mono); cursor: pointer; border: 1.5px solid var(--border); background: white; color: var(--text-muted); transition: all .15s; }
+  .drug-pill.active { background: var(--red-dark); color: white; border-color: var(--red-dark); }
+  .drug-pill:hover:not(.active) { border-color: var(--red); color: var(--red); }
+
+  /* Drug picker */
+  .drug-pick-wrap { display: flex; gap: 8px; align-items: stretch; }
+  .drug-pick-wrap input { flex: 1; }
+  .drug-pick-btn {
+    background: var(--red-dark); color: white; border: none;
+    padding: 0 14px; border-radius: 7px; font-size: 13px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; font-family: var(--sans);
+    display: flex; align-items: center; gap: 6px; transition: background .15s;
+  }
+  .drug-pick-btn:hover { background: #7b241c; }
+
+  /* Drug picker modal */
+  .picker-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.55); z-index: 700;
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .picker-overlay.open { display: flex; }
+  .picker-panel {
+    background: white; border-radius: 12px;
+    width: 100%; max-width: 580px; max-height: 88vh;
+    display: flex; flex-direction: column;
+    box-shadow: 0 20px 60px rgba(0,0,0,.35);
+    overflow: hidden;
+  }
+  .picker-header {
+    padding: 16px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .picker-header h3 { font-size: 15px; font-weight: 600; flex: 1; }
+  .picker-close {
+    background: none; border: none; font-size: 22px;
+    cursor: pointer; color: var(--text-muted); line-height: 1; padding: 2px;
+  }
+  .picker-search {
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+  }
+  .picker-search input {
+    width: 100%; padding: 9px 13px; border: 1.5px solid var(--border);
+    border-radius: 7px; font-size: 14px; font-family: var(--sans);
+    outline: none;
+  }
+  .picker-search input:focus { border-color: var(--red); }
+  .picker-list { overflow-y: auto; flex: 1; }
+  .picker-group-label {
+    padding: 7px 16px 4px; font-size: 10px; font-weight: 700;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: var(--red); font-family: var(--mono);
+    background: var(--surface2); position: sticky; top: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .picker-item {
+    padding: 11px 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border-bottom: 1px solid #f0ede8; transition: background .1s;
+  }
+  .picker-item:hover { background: var(--red-light); }
+  .picker-item:active { background: #f5c6c2; }
+  .picker-item .pi-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .picker-item .pi-badge {
+    font-size: 10px; font-family: var(--mono); color: var(--text-muted);
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 2px 8px; white-space: nowrap;
+  }
+  .picker-empty { padding: 40px 20px; text-align: center; color: var(--text-muted); font-family: var(--mono); font-size: 13px; }
+
+  /* Manage drugs modal */
+  .manage-btn { background: none; border: 1.5px solid var(--border); padding: 5px 12px; border-radius: 6px; font-size: 11px; cursor: pointer; color: var(--text-muted); font-family: var(--mono); transition: all .15s; margin-top: 6px; }
+  .manage-btn:hover { border-color: var(--red); color: var(--red); }
+  .mgmt-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 600; align-items: center; justify-content: center; padding: 20px; }
+  .mgmt-overlay.open { display: flex; }
+  .mgmt-panel { background: white; border-radius: 12px; width: 100%; max-width: 560px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  .mgmt-header { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .mgmt-header h3 { font-size: 15px; font-weight: 600; }
+  .mgmt-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted); padding: 2px 6px; }
+  .mgmt-body { padding: 18px 22px; overflow-y: auto; flex: 1; }
+  .mgmt-add-row { display: flex; gap: 8px; margin-bottom: 16px; }
+  .mgmt-add-row input { flex: 1; }
+  .mgmt-add-btn { background: var(--red); color: white; border: none; padding: 9px 16px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; font-family: var(--sans); }
+  .mgmt-add-btn:hover { background: var(--red-dark); }
+  .mgmt-list { display: flex; flex-direction: column; gap: 3px; }
+  .mgmt-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface2); }
+  .mgmt-item .mi-name { font-size: 13px; font-weight: 500; }
+  .mgmt-item .mi-meta { font-size: 11px; color: var(--text-muted); font-family: var(--mono); }
+  .mgmt-item .mi-del { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 16px; padding: 2px 6px; border-radius: 4px; transition: color .15s; }
+  .mgmt-item .mi-del:hover { color: var(--red); }
+  .mgmt-section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); font-family: var(--mono); margin: 14px 0 7px; }
+
+  /* Modal */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.82); z-index: 500; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal-img { max-width: 90vw; max-height: 85vh; border-radius: 10px; }
+  .modal-close { position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,.15); border: none; color: white; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+  /* PWA Install Banner */
+  #install-banner {
+    display: none; position: fixed; bottom: 16px; left: 50%;
+    transform: translateX(-50%); z-index: 8000;
+    background: #1a1612; color: white; border-radius: 12px;
+    padding: 14px 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    align-items: center; gap: 14px; max-width: 340px; width: calc(100% - 32px);
+  }
+  #install-banner.show { display: flex; }
+  #install-banner .ib-icon { font-size: 28px; flex-shrink: 0; }
+  #install-banner .ib-text { flex: 1; }
+  #install-banner .ib-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  #install-banner .ib-sub { font-size: 11px; opacity: .7; font-family: var(--mono); }
+  #install-banner .ib-btn {
+    background: var(--red); color: white; border: none;
+    padding: 8px 14px; border-radius: 7px; font-size: 12px;
+    font-weight: 700; cursor: pointer; font-family: var(--sans);
+    white-space: nowrap; flex-shrink: 0;
+  }
+  #install-banner .ib-close {
+    background: none; border: none; color: rgba(255,255,255,.5);
+    font-size: 18px; cursor: pointer; padding: 0 0 0 4px; flex-shrink: 0;
+  }
+  #login-screen {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    width: 100vw; height: 100vh;
+    z-index: 9999;
+    background: linear-gradient(135deg, #1a1612 0%, #2d1e1a 50%, #922b21 100%);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  .login-card {
+    background: white; border-radius: 16px; padding: 36px 32px;
+    width: 100%; max-width: 420px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+    text-align: center; position: relative; z-index: 10000;
+  }
+  .login-logo { font-size: 40px; margin-bottom: 12px; }
+  .login-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .login-sub { font-size: 11px; color: var(--text-muted); font-family: var(--mono); margin-bottom: 28px; }
+  .login-divider { height: 1px; background: var(--border); margin: 20px 0; }
+  .login-role-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); font-family: var(--mono); margin-bottom: 14px; }
+  .role-btns { display: flex; gap: 10px; margin-bottom: 24px; }
+  .role-btn {
+    flex: 1; padding: 12px 8px; border-radius: 8px; border: 2px solid var(--border);
+    background: var(--surface2); cursor: pointer; font-family: var(--sans);
+    transition: all .15s; font-size: 13px; font-weight: 500; color: var(--text-muted);
+  }
+  .role-btn .rb-icon { font-size: 22px; display: block; margin-bottom: 4px; }
+  .role-btn.selected { border-color: var(--red); background: var(--red-light); color: var(--red-dark); }
+  .login-pw-wrap { position: relative; margin-bottom: 16px; text-align: left; }
+  .login-pw-wrap label { font-size: 11px; font-weight: 600; font-family: var(--mono); color: var(--text-muted); display: block; margin-bottom: 6px; }
+  .login-pw-wrap input { width: 100%; padding: 11px 40px 11px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; font-family: var(--sans); outline: none; }
+  .login-pw-wrap input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(192,57,43,.1); }
+  .pw-toggle { position: absolute; right: 12px; bottom: 11px; background: none; border: none; cursor: pointer; font-size: 16px; color: var(--text-muted); }
+  .login-btn {
+    width: 100%; padding: 13px; background: var(--red); color: white;
+    border: none; border-radius: 8px; font-size: 15px; font-weight: 700;
+    cursor: pointer; font-family: var(--sans); transition: background .15s;
+    margin-bottom: 10px;
+  }
+  .login-btn:hover { background: var(--red-dark); }
+  .login-error { color: var(--red); font-size: 12px; font-family: var(--mono); min-height: 18px; margin-bottom: 4px; }
+
+  /* Role badge in header */
+  .role-badge {
+    padding: 3px 10px; border-radius: 20px; font-size: 11px; font-family: var(--mono);
+    font-weight: 600; letter-spacing: .04em;
+  }
+  .role-badge.admin { background: #f39c12; color: #1a1612; }
+  .role-badge.staff { background: rgba(255,255,255,.15); color: white; }
+  .logout-btn {
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25);
+    color: white; padding: 5px 12px; border-radius: 6px; font-size: 12px;
+    cursor: pointer; font-family: var(--sans); transition: background .15s;
+  }
+  .logout-btn:hover { background: rgba(255,255,255,.22); }
+  .admin-only { display: none; }
+
+  @media (max-width: 600px) {
+    .fields-grid { grid-template-columns: 1fr; }
+    .fields-grid.c3, .fields-grid.c4 { grid-template-columns: 1fr 1fr; }
+    .form-body { padding: 18px 16px; }
+    .form-footer { flex-direction: column-reverse; gap: 10px; }
+    .submit-btn, .clear-btn { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body style="overflow:hidden">
+
+<!-- PWA Install Banner -->
+<div id="install-banner">
+  <div class="ib-icon">⚕</div>
+  <div class="ib-text">
+    <div class="ib-title">Install DD Register</div>
+    <div class="ib-sub">Add to home screen — works offline</div>
+  </div>
+  <button class="ib-btn" id="install-btn">Install</button>
+  <button class="ib-close" onclick="dismissInstall()">✕</button>
+</div>
+
+<!-- ══ LOGIN SCREEN ══ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">⚕</div>
+    <div class="login-title">THE ANCHOR PHARMACY</div>
+    <div class="login-sub">DD REGISTER — AUTHORISED ACCESS ONLY</div>
+    <div class="login-divider"></div>
+    <div class="login-role-label">Select your role</div>
+    <div class="role-btns">
+      <button class="role-btn selected" id="role-staff" onclick="selectRole('staff')">
+        <span class="rb-icon">👤</span>Staff
+      </button>
+      <button class="role-btn" id="role-admin" onclick="selectRole('admin')">
+        <span class="rb-icon">🔑</span>Admin
+      </button>
+    </div>
+    <div class="login-pw-wrap">
+      <label id="pw-label">STAFF PIN</label>
+      <input type="password" id="login-pw" placeholder="Enter PIN or password…" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="pw-toggle" onclick="togglePw()" title="Show/hide">👁</button>
+    </div>
+    <div class="login-error" id="login-error"></div>
+    <button class="login-btn" onclick="doLogin()">🔓 Login</button>
+    <div style="font-size:11px;color:var(--text-muted);font-family:var(--mono)">The Anchor Pharmacy · DD Register v2</div>
+  </div>
+</div>
+
+<header class="header">
+  <div style="display:flex;align-items:center;gap:6px">
+    <span id="role-badge-el" class="role-badge staff"></span>
+  </div>
+  <div class="tab-bar">
+    <button class="tab active" id="tab-form" onclick="switchTab('form')">📋 Entry Form</button>
+    <button class="tab" id="tab-sheet" onclick="switchTab('sheet')">📊 Register</button>
+    <button class="logout-btn" onclick="doLogout()">⇤ Logout</button>
+  </div>
+</header>
+
+<!-- ══ FORM VIEW ══ -->
+<div id="form-view">
+<div class="container">
+  <div class="form-card">
+
+    <div class="form-banner">
+      <h2>⚕ THE ANCHOR PHARMACY</h2>
+      <p style="font-size:14px;font-weight:600;opacity:1;margin-bottom:4px">DANGEROUS DRUGS REGISTER</p>
+      <p>Complete all required fields. This record is subject to regulatory compliance.</p>
+      <span class="badge">⚠ RESTRICTED ACCESS — AUTHORISED PERSONNEL ONLY</span>
+    </div>
+
+    <div class="form-body">
+
+      <!-- 01 Entry Details -->
+      <div class="section-title">01 — Entry Details</div>
+      <div class="fields-grid c4">
+        <div class="field">
+          <label>Date <span class="req">*</span></label>
+          <input type="date" id="entry_date" required>
+        </div>
+        <div class="field">
+          <label>Time <span class="req">*</span></label>
+          <input type="time" id="entry_time" required>
+        </div>
+        <div class="field">
+          <label>Reference No.</label>
+          <input type="text" id="ref_no" readonly>
+        </div>
+        <div class="field">
+          <label>Location / Safe</label>
+          <input type="text" id="location" placeholder="e.g. Safe #3">
+        </div>
+      </div>
+
+      <!-- 02 Drug Details -->
+      <div class="section-title">02 — Drug Details</div>
+      <div class="fields-grid">
+        <div class="field" id="drug-ac-wrap">
+          <label>Drug Name / Generic Name <span class="req">*</span></label>
+          <div class="drug-pick-wrap">
+            <input type="text" id="drug_name" placeholder="Selected drug will appear here…" autocomplete="off" oninput="updateBalancePreview()" required readonly style="background:var(--surface2);cursor:pointer;" onclick="openPicker()">
+            <button type="button" class="drug-pick-btn" onclick="openPicker()">▾ Select Drug</button>
+          </div>
+          <button type="button" class="manage-btn admin-only" onclick="openManage()">⚙ Manage drug list</button>
+        </div>
+        <div class="field">
+          <label>Drug Schedule / Class <span class="req">*</span></label>
+          <select id="drug_class" required>
+            <option value="">Select schedule...</option>
+            <option>Schedule 8 — Controlled Drug</option>
+            <option>Schedule 4 — Prescription Only</option>
+            <option>Class A — Narcotic</option>
+            <option>Class B — Psychotropic</option>
+            <option>Class C — Precursor</option>
+            <option>DEA Schedule I</option>
+            <option>DEA Schedule II</option>
+            <option>DEA Schedule III</option>
+            <option>DEA Schedule IV</option>
+            <option>DEA Schedule V</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Dosage Form <span class="req">*</span></label>
+          <select id="dosage_form" required>
+            <option value="">Select form...</option>
+            <option>Tablet</option><option>Capsule</option>
+            <option>Liquid / Solution</option><option>Injection / Ampoule</option>
+            <option>Patch</option><option>Suppository</option>
+            <option>Powder</option><option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Strength / Concentration <span class="req">*</span></label>
+          <input type="text" id="strength" placeholder="e.g. 10 mg, 5mg/mL">
+        </div>
+        <div class="field">
+          <label>Batch / Lot Number</label>
+          <input type="text" id="batch_no" placeholder="e.g. BT-2025-4892">
+        </div>
+        <div class="field">
+          <label>Expiry Date</label>
+          <input type="text" id="expiry_date" placeholder="e.g. 12/2027 or Jun 2027">
+        </div>
+        <div class="field">
+          <label>Supplier / Manufacturer</label>
+          <input type="text" id="supplier" placeholder="e.g. Pfizer Ltd">
+        </div>
+      </div>
+
+      <!-- 03 Transaction -->
+      <div class="section-title">03 — Transaction</div>
+      <div class="fields-grid c3">
+        <div class="field">
+          <label>Transaction Type <span class="req">*</span></label>
+          <select id="transaction_type" onchange="updateBalancePreview()" required>
+            <option value="">Select type...</option>
+            <option value="received">📥 Received (Stock In)</option>
+            <option value="dispensed">📤 Dispensed (Stock Out)</option>
+            <option value="administered">💉 Administered</option>
+            <option value="returned">↩ Returned to Stock</option>
+            <option value="destroyed">🔥 Destroyed / Wastage</option>
+            <option value="adjustment">⚖ Adjustment (Manual)</option>
+            <option value="transfer">🔄 Transfer Out</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Quantity <span class="req">*</span></label>
+          <input type="number" id="quantity" placeholder="0" min="0" step="0.5" oninput="updateBalancePreview()" required>
+        </div>
+        <div class="field">
+          <label>Unit <span class="req">*</span></label>
+          <select id="unit">
+            <option>Tablet(s)</option><option>Capsule(s)</option>
+            <option>Ampoule(s)</option><option>mL</option>
+            <option>mg</option><option>Vial(s)</option><option>Patch(es)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Running Balance Preview -->
+      <div class="balance-box" id="balance-preview">
+        <div>
+          <div class="bl-label">Drug</div>
+          <div class="bl-drug" id="bp-drug">— Select drug &amp; transaction above —</div>
+        </div>
+        <div class="bl-right">
+          <div class="bl-label">Current Balance → Balance After</div>
+          <div class="bl-num positive" id="bp-current">—</div>
+          <div class="bl-after" id="bp-after"></div>
+        </div>
+      </div>
+
+      <!-- Patient / Prescriber -->
+      <div class="fields-grid">
+        <div class="field">
+          <label>Patient Name / ID</label>
+          <input type="text" id="patient" placeholder="Patient name or MRN">
+        </div>
+        <div class="field">
+          <label>Prescriber / Doctor</label>
+          <input type="text" id="prescriber" placeholder="Dr. ___">
+        </div>
+        <div class="field">
+          <label>Prescription Number</label>
+          <input type="text" id="rx_no" placeholder="RX-">
+        </div>
+      </div>
+
+      <!-- 04 Personnel -->
+      <div class="section-title">04 — Personnel</div>
+      <div class="fields-grid">
+        <div class="field">
+          <label>Dispensing Officer <span class="req">*</span></label>
+          <input type="text" id="officer" placeholder="Full name" required>
+        </div>
+        <div class="field full">
+          <label>Notes / Reason</label>
+          <textarea id="notes" placeholder="Additional notes, reason for adjustment, destruction method..."></textarea>
+        </div>
+      </div>
+
+      <!-- 05 Images -->
+      <div class="section-title">05 — Supporting Documents</div>
+      <div class="field">
+        <label>Upload Prescription, Label, or Evidence</label>
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" id="file-input" accept="image/*,application/pdf" multiple>
+          <div class="upload-icon">📎</div>
+          <h4>Drag &amp; drop or click to browse</h4>
+          <p>Images (JPG, PNG, WEBP) or PDF • Max 5 files • 10MB each</p>
+        </div>
+        <div class="image-previews" id="image-previews"></div>
+      </div>
+
+    </div>
+
+    <div class="form-footer">
+      <button class="clear-btn" onclick="clearForm()">✕ Clear Form</button>
+      <button class="submit-btn" onclick="submitForm()">✓ Submit Entry</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ SHEET VIEW ══ -->
+<div id="sheet-view">
+<div class="container">
+  <div class="sheet-toolbar">
+    <div>
+      <h3>📊 The Anchor Pharmacy — DD Register</h3>
+      <p style="font-size:12px;color:var(--text-muted);font-family:var(--mono);margin-top:2px">Chronological — running balance per drug</p>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <div class="stat-chips">
+        <span class="stat-chip">Entries: <strong id="stat-total">0</strong></span>
+        <span class="stat-chip">Today: <strong id="stat-today">0</strong></span>
+        <span class="stat-chip green" id="stat-drugs-chip">Drugs: <strong id="stat-drugs">0</strong></span>
+      </div>
+      <button class="export-btn admin-only" onclick="exportCSV()">⬇ Export CSV</button>
+      <button onclick="loadEntries();showToast('Register refreshed','success')" style="background:#2471a3;color:white;border:none;padding:9px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--sans);display:flex;align-items:center;gap:5px;">🔄 Refresh</button>
+    </div>
+  </div>
+
+  <!-- Drug filter -->
+  <div class="drug-filters" id="drug-filters"></div>
+
+  <!-- Staff read-only notice -->
+  <div id="readonly-banner" style="display:none;align-items:center;gap:10px;background:#fdebd0;border:1px solid #f0a500;border-radius:8px;padding:10px 16px;margin-bottom:12px;font-size:12px;font-family:var(--mono);color:#7d4e00;">
+    <span style="font-size:16px">👁</span>
+    <span><strong>View Only</strong> — You can view all records but only an Admin can export or edit. Login as Admin for full access.</span>
+  </div>
+
+  <div class="sheet-wrap">
+    <table id="register-table">
+      <thead>
+        <tr>
+          <th>Ref #</th>
+          <th>Date / Time</th>
+          <th>Drug</th>
+          <th>Strength</th>
+          <th>Form</th>
+          <th>Batch</th>
+          <th>Type</th>
+          <th style="background:#1e4d2b;color:#2ecc71">Received</th>
+          <th style="background:#4d1e1e;color:#e74c3c">Dispensed</th>
+          <th class="col-balance">Balance</th>
+          <th>Patient</th>
+          <th>Prescriber</th>
+          <th>Officer</th>
+          <th>Notes</th>
+          <th>Images</th>
+        </tr>
+      </thead>
+      <tbody id="register-body"></tbody>
+    </table>
+    <div id="empty-state" class="empty-state">
+      <div class="es-icon">📋</div>
+      <p>No entries yet.<br>Fill in the form to add your first record.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Drug Picker Modal -->
+<div class="picker-overlay" id="picker-overlay">
+  <div class="picker-panel">
+    <div class="picker-header">
+      <h3>💊 Select Drug</h3>
+      <button class="picker-close" id="picker-close-btn">✕</button>
+    </div>
+    <div class="picker-search">
+      <input type="text" id="picker-search-input" placeholder="🔍  Type to search…" autocomplete="off">
+    </div>
+    <div class="picker-list" id="picker-list"></div>
+  </div>
+</div>
+
+<!-- Manage Drugs Modal -->
+<div class="mgmt-overlay" id="mgmt-overlay" onclick="closeMgmtOutside(event)">
+  <div class="mgmt-panel">
+    <div class="mgmt-header">
+      <h3>⚙ Manage Drug List</h3>
+      <button class="mgmt-close" onclick="closeManage()">✕</button>
+    </div>
+    <div class="mgmt-body">
+      <div class="mgmt-section-label">Add custom drug</div>
+      <div class="mgmt-add-row">
+        <input type="text" id="mgmt-new-name" placeholder="Drug name (generic)" onkeydown="if(event.key==='Enter')addCustomDrug()">
+        <input type="text" id="mgmt-new-class" placeholder="Class / Schedule" style="max-width:170px" onkeydown="if(event.key==='Enter')addCustomDrug()">
+        <button class="mgmt-add-btn" onclick="addCustomDrug()">+ Add</button>
+      </div>
+      <div class="mgmt-section-label">Custom drugs</div>
+      <div class="mgmt-list" id="mgmt-custom-list"></div>
+      <div class="mgmt-section-label" style="margin-top:20px">Pre-loaded drugs (read-only)</div>
+      <div class="mgmt-list" id="mgmt-preset-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="img-modal" onclick="closeModal()">
+  <button class="modal-close" onclick="closeModal()">✕</button>
+  <img class="modal-img" id="modal-img-el" src="" alt="">
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// PRE-LOADED DANGEROUS DRUGS LIST
+// ══════════════════════════════════════════
+const PRESET_DRUGS = [
+  // ── Opioids & Analgesics ──
+  { name: "Morphine 10mg Injection",               class: "Schedule 8 — Controlled Drug",   form: "Injection / Ampoule", unit: "Ampoule(s)", group: "Opioids & Analgesics" },
+  { name: "Vermof 10mg (Morphine) Tabs",           class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Opioids & Analgesics" },
+  { name: "Fentanyl Inj 100mcg/2ml",              class: "Schedule 8 — Controlled Drug",   form: "Injection / Ampoule", unit: "Ampoule(s)", group: "Opioids & Analgesics" },
+  { name: "Durogesic (Fentanyl) Patches 25mcg",   class: "Schedule 8 — Controlled Drug",   form: "Patch",               unit: "Patch(es)",  group: "Opioids & Analgesics" },
+  { name: "Tapal (Tapentadol) 50mg Tabs",         class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Opioids & Analgesics" },
+  { name: "Terpynta 50mg (Tapentadol)",           class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Opioids & Analgesics" },
+  { name: "Terpynta 100mg (Tapentadol)",          class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Opioids & Analgesics" },
+  { name: "Terpynta 200mg (Tapentadol)",          class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Opioids & Analgesics" },
+  { name: "Tramadol 50mg Caps",                   class: "Schedule 8 — Controlled Drug",   form: "Capsule",             unit: "Capsule(s)", group: "Opioids & Analgesics" },
+  { name: "Tramadol 100mg Caps",                  class: "Schedule 8 — Controlled Drug",   form: "Capsule",             unit: "Capsule(s)", group: "Opioids & Analgesics" },
+  { name: "Tramadol Inj",                         class: "Schedule 8 — Controlled Drug",   form: "Injection / Ampoule", unit: "Ampoule(s)", group: "Opioids & Analgesics" },
+  { name: "Tramal Caps 50mg",                     class: "Schedule 8 — Controlled Drug",   form: "Capsule",             unit: "Capsule(s)", group: "Opioids & Analgesics" },
+  { name: "Domadol (Tramadol) Inj 50mg/2ml",     class: "Schedule 8 — Controlled Drug",   form: "Injection / Ampoule", unit: "Ampoule(s)", group: "Opioids & Analgesics" },
+  { name: "Domadol 50mg Caps",                    class: "Schedule 8 — Controlled Drug",   form: "Capsule",             unit: "Capsule(s)", group: "Opioids & Analgesics" },
+  { name: "Domadol Plus (Tram/Para) Tabs",        class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Opioids & Analgesics" },
+  { name: "Strom (Tramadol) 50mg Tabs",           class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Opioids & Analgesics" },
+  { name: "Strom P (Trama/Paracetamol) 50mg",    class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Opioids & Analgesics" },
+  { name: "Takol CR (Tramadol) 100mg Caps",       class: "Schedule 8 — Controlled Drug",   form: "Capsule",             unit: "Capsule(s)", group: "Opioids & Analgesics" },
+  { name: "Trabilin (Tramadol) 50mg Caps",        class: "Schedule 8 — Controlled Drug",   form: "Capsule",             unit: "Capsule(s)", group: "Opioids & Analgesics" },
+  { name: "Tramacet 37.5mg/325mg Tabs",           class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Opioids & Analgesics" },
+  { name: "Tramacetal Tablets",                   class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Opioids & Analgesics" },
+  { name: "Vitamadol 50mg Caps",                  class: "Schedule 8 — Controlled Drug",   form: "Capsule",             unit: "Capsule(s)", group: "Opioids & Analgesics" },
+  { name: "Vitamadol 100mg Caps",                 class: "Schedule 8 — Controlled Drug",   form: "Capsule",             unit: "Capsule(s)", group: "Opioids & Analgesics" },
+  { name: "Zamadol P Tabs",                       class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Opioids & Analgesics" },
+  { name: "Dihydrocodeine Tab 30mg",              class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Opioids & Analgesics" },
+  { name: "Benylin With Codeine 100ml",           class: "Schedule 4 — Prescription Only", form: "Liquid / Solution",   unit: "mL",         group: "Opioids & Analgesics" },
+  { name: "Lacoff Codeine Syrup 100ml",           class: "Schedule 4 — Prescription Only", form: "Liquid / Solution",   unit: "mL",         group: "Opioids & Analgesics" },
+  { name: "Coscof C Lintus 100ml",               class: "Schedule 4 — Prescription Only", form: "Liquid / Solution",   unit: "mL",         group: "Opioids & Analgesics" },
+  { name: "Coscof C Lintus 60ml",                class: "Schedule 4 — Prescription Only", form: "Liquid / Solution",   unit: "mL",         group: "Opioids & Analgesics" },
+  { name: "Metadol Fizz",                         class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Opioids & Analgesics" },
+  { name: "Naltrexone (Nalorex) 50mg Tabs",       class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Opioids & Analgesics" },
+  // ── Benzodiazepines ──
+  { name: "Alzolam 0.25mg (Alprazolam) Tabs",     class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Benzodiazepines" },
+  { name: "Alzolam 0.5mg (Alprazolam) Tabs",      class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Benzodiazepines" },
+  { name: "Calmex 0.5mg Tablets",                 class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Benzodiazepines" },
+  { name: "Clonazepam 2mg (Clopam)",             class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Benzodiazepines" },
+  { name: "Clonazepam 500mcg",                    class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Benzodiazepines" },
+  { name: "Rivotril 0.5mg Tabs",                  class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Benzodiazepines" },
+  { name: "Rivotril 2mg Tabs",                    class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Benzodiazepines" },
+  { name: "Diazepam Tabs 5mg",                    class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Benzodiazepines" },
+  { name: "Diazepam Inj 10mg",                    class: "Schedule 8 — Controlled Drug",   form: "Injection / Ampoule", unit: "Ampoule(s)", group: "Benzodiazepines" },
+  { name: "Lexotanil 1.5mg (Bromazepam) Tabs",    class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Benzodiazepines" },
+  { name: "Lexotanil 3.0mg (Bromazepam) Tabs",    class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Benzodiazepines" },
+  { name: "Robapam 3mg Tab (Bromazepam)",         class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Benzodiazepines" },
+  { name: "Clobaberg (Clobazam) 10mg Tabs",       class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Benzodiazepines" },
+  { name: "Verclob (Clobazam) 10mg Tabs",         class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Benzodiazepines" },
+  { name: "Midazolam (Midaver)",                  class: "Schedule 8 — Controlled Drug",   form: "Injection / Ampoule", unit: "Ampoule(s)", group: "Benzodiazepines" },
+  { name: "Stilnox Tabs 10mg",                    class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Benzodiazepines" },
+  // ── Antiepileptics ──
+  { name: "Phenobarbitone Tabs 30mg",             class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Phenobarbitone Tabs 1000s",            class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Phenobarbitone Inj 200mg/ml",          class: "Schedule 8 — Controlled Drug",   form: "Injection / Ampoule", unit: "mL",         group: "Antiepileptics" },
+  { name: "Phenytoin Sodium 100mg",               class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Epanutin Caps 100mg",                  class: "Schedule 4 — Prescription Only", form: "Capsule",             unit: "Capsule(s)", group: "Antiepileptics" },
+  { name: "Epanutin Caps 50mg",                   class: "Schedule 4 — Prescription Only", form: "Capsule",             unit: "Capsule(s)", group: "Antiepileptics" },
+  { name: "Epilim 100mg Crushable Tabs",          class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Epilim Chrono 300mg",                  class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Epilim Chrono 500mg",                  class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Epilim Tabs 200mg EC",                 class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Epilim Syrup 300ml",                   class: "Schedule 4 — Prescription Only", form: "Liquid / Solution",   unit: "mL",         group: "Antiepileptics" },
+  { name: "Encorate Chrono 300mg",                class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Encorate Chrono 500mg",                class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Encorate Tabs 200mg",                  class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Epimar (Sodium Valproate) Syr 200mg/5ml", class: "Schedule 4 — Prescription Only", form: "Liquid / Solution", unit: "mL",        group: "Antiepileptics" },
+  { name: "Valex (Sodium Valproate) Syr 200mg/5ml",  class: "Schedule 4 — Prescription Only", form: "Liquid / Solution", unit: "mL",        group: "Antiepileptics" },
+  { name: "Valtas OD 500mg Tabs",                 class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Valtas OD 750mg Tabs",                 class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Neurotrol 200mg (Carbamazepine)",       class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Tegretol 200mg Tabs",                  class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Tegretol CR 400mg",                    class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Tegretol CR Divitabs 200mg",           class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Tegretol Syrup 20mg/ml 150ml",         class: "Schedule 4 — Prescription Only", form: "Liquid / Solution",   unit: "mL",         group: "Antiepileptics" },
+  { name: "Lamictal 25mg Tabs",                   class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Lamictal 100mg Tabs",                  class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Lamitor 25mg",                         class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Lamitor 100mg",                        class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Keppra 250mg Tabs",                    class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Keppra 500mg Tabs",                    class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Keppra 750mg Tabs",                    class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Keppra Oral 100mg/ml 150ml",           class: "Schedule 4 — Prescription Only", form: "Liquid / Solution",   unit: "mL",         group: "Antiepileptics" },
+  { name: "Leve-Q (Levetiracetam) 250mg",        class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Leve-Q (Levetiracetam) 500mg",        class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Levipil 250mg",                        class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Levipil 500mg (Levetiracetam)",        class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Torleva 250mg Tabs",                   class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Torleva 500mg Tabs",                   class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Sabril 500mg (Vigabatrin) Sachets",    class: "Schedule 4 — Prescription Only", form: "Powder",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Sabril 500mg (Vigabatrin) Tabs",       class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Lacosa Q 100mg",                       class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  { name: "Isovent 200mg",                        class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antiepileptics" },
+  // ── Antipsychotics ──
+  { name: "Chlorpromazine 100mg Tabs",            class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antipsychotics" },
+  { name: "Chlorpromazine 25mg Tabs",             class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antipsychotics" },
+  { name: "Haloperidol Tabs 5mg",                 class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antipsychotics" },
+  { name: "Depixol (Flupentixol Decanoate) 20mg Amp", class: "Schedule 4 — Prescription Only", form: "Injection / Ampoule", unit: "Ampoule(s)", group: "Antipsychotics" },
+  { name: "Fluphenazine Inj 25mg/ml",             class: "Schedule 4 — Prescription Only", form: "Injection / Ampoule", unit: "mL",         group: "Antipsychotics" },
+  { name: "Deprex 5mg (Olanzapine) Tabs",         class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antipsychotics" },
+  { name: "Deprex 10mg (Olanzapine) Tabs",        class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antipsychotics" },
+  { name: "Planz (Olanzapine) 10mg Tabs",         class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antipsychotics" },
+  { name: "Ozitas 5mg",                           class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antipsychotics" },
+  { name: "Ozitas 10mg",                          class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antipsychotics" },
+  { name: "Leponex 100mg (Clozapine) Tabs",       class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Antipsychotics" },
+  { name: "Aripitas (Aripiprazole) 10mg",         class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antipsychotics" },
+  { name: "Aripitas (Aripiprazole) 15mg",         class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antipsychotics" },
+  { name: "Aripitas (Aripiprazole) 30mg",         class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antipsychotics" },
+  { name: "Risdone 1mg Tabs",                     class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antipsychotics" },
+  { name: "Risdone 2mg Tabs",                     class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antipsychotics" },
+  { name: "Risdone 4mg Tabs",                     class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antipsychotics" },
+  { name: "Qutipin 50mg Tabs",                    class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antipsychotics" },
+  { name: "Qutipin 100mg Tabs",                   class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antipsychotics" },
+  { name: "Qutipin 200mg Tabs",                   class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antipsychotics" },
+  { name: "Lurata (Lurasidone) 40mg",             class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antipsychotics" },
+  { name: "Deanxit Tabs",                         class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antipsychotics" },
+  // ── Antidepressants ──
+  { name: "Amitriptyline Tabs 25mg",              class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antidepressants" },
+  { name: "Anafranil Tabs 25mg",                  class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antidepressants" },
+  { name: "Fluoxetine 20mg (Modipran) Caps",      class: "Schedule 4 — Prescription Only", form: "Capsule",             unit: "Capsule(s)", group: "Antidepressants" },
+  { name: "Flunil 20mg (Fluoxetine) Caps",        class: "Schedule 4 — Prescription Only", form: "Capsule",             unit: "Capsule(s)", group: "Antidepressants" },
+  { name: "Prodep 20mg (Fluoxetine) Caps",        class: "Schedule 4 — Prescription Only", form: "Capsule",             unit: "Capsule(s)", group: "Antidepressants" },
+  { name: "Nexito 10mg (Escitalopram) Tabs",      class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antidepressants" },
+  { name: "Nexito 20mg (Escitalopram) Tabs",      class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antidepressants" },
+  { name: "Aurasert (Sertraline) 50mg",           class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antidepressants" },
+  { name: "Zoloft (Sertraline) 50mg Tabs",        class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antidepressants" },
+  { name: "Zosert (Sertraline) 50mg",             class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antidepressants" },
+  { name: "Venlafaxine (Ventab XL) 75mg Tabs",    class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antidepressants" },
+  { name: "Mirtaz 15mg Tabs",                     class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antidepressants" },
+  { name: "Mirtaz 30mg Tabs",                     class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antidepressants" },
+  { name: "Dulomin 30mg Tabs",                    class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antidepressants" },
+  { name: "Dulomin 60mg Tabs",                    class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antidepressants" },
+  { name: "Duzela 20mg (Duloxetine) Caps",        class: "Schedule 4 — Prescription Only", form: "Capsule",             unit: "Capsule(s)", group: "Antidepressants" },
+  { name: "Duzela 30mg (Duloxetine)",             class: "Schedule 4 — Prescription Only", form: "Capsule",             unit: "Capsule(s)", group: "Antidepressants" },
+  { name: "Duzela 60mg (Duloxetine) Caps",        class: "Schedule 4 — Prescription Only", form: "Capsule",             unit: "Capsule(s)", group: "Antidepressants" },
+  { name: "Zyban 150mg (Bupropion)",              class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antidepressants" },
+  { name: "Zylexx SR 150mg (Bupropion)",          class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Antidepressants" },
+  // ── Stimulants / ADHD ──
+  { name: "Concerta XL 18mg Tabs",               class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Stimulants / ADHD" },
+  { name: "Concerta XL 27mg Tabs",               class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Stimulants / ADHD" },
+  { name: "Concerta XL 36mg Tabs",               class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Stimulants / ADHD" },
+  { name: "Modafinil 200mg",                     class: "Schedule 8 — Controlled Drug",   form: "Tablet",              unit: "Tablet(s)",  group: "Stimulants / ADHD" },
+  // ── Migraine ──
+  { name: "Almotan 12.5mg",                      class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Migraine" },
+  { name: "Almotan 6.25mg Tabs",                 class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Migraine" },
+  { name: "Imigran Tabs 100mg",                  class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Migraine" },
+  { name: "Sumafix (Sumatriptan) 100mg",         class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Migraine" },
+  { name: "Sumafix (Sumatriptan) 50mg",          class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Migraine" },
+  { name: "Sumatriptan 100mg Tabs",              class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Migraine" },
+  { name: "Sumatriptan 50mg Tabs",               class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Migraine" },
+  { name: "Rizaptan 10mg (Rizatriptan) Tabs",    class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Migraine" },
+  { name: "Fopyn Fast Gel 30g",                  class: "Schedule 4 — Prescription Only", form: "Other",               unit: "Tablet(s)",  group: "Migraine" },
+  { name: "Fopyn Tabs",                          class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Migraine" },
+  // ── Dementia / Cognitive ──
+  { name: "Aricept 5mg Tabs",                    class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Dementia / Cognitive" },
+  { name: "Aricept 10mg Tabs",                   class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Dementia / Cognitive" },
+  { name: "Donecept 5mg (Donepezil) Tabs",       class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Dementia / Cognitive" },
+  { name: "Donecept 10mg Tabs",                  class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Dementia / Cognitive" },
+  // ── Other Controlled / Special ──
+  { name: "Benzhexol Tabs 5mg",                  class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Other Controlled" },
+  { name: "Bralix Tabs",                         class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Other Controlled" },
+  { name: "Betapyn Tabs",                        class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Other Controlled" },
+  { name: "Cytotec 200mcg Tabs",                 class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Other Controlled" },
+  { name: "Thalivax (Thalidomide) 100mg Caps",   class: "Schedule 8 — Controlled Drug",   form: "Capsule",             unit: "Capsule(s)", group: "Other Controlled" },
+  { name: "Reglutide (Semaglutide) Inj 1.34mg/ml", class: "Schedule 4 — Prescription Only", form: "Injection / Ampoule", unit: "mL",       group: "Other Controlled" },
+  { name: "Remdesivir 100mg",                    class: "Schedule 4 — Prescription Only", form: "Injection / Ampoule", unit: "Vial(s)",    group: "Other Controlled" },
+  { name: "Parcoten Tabs",                       class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Other Controlled" },
+  { name: "Tamepyn Tabs",                        class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Other Controlled" },
+  { name: "Vitapyn Tabs",                        class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Other Controlled" },
+  { name: "Instaliv Tabs",                       class: "Schedule 4 — Prescription Only", form: "Tablet",              unit: "Tablet(s)",  group: "Other Controlled" },
+  { name: "Trubliss Tincture",                   class: "Schedule 4 — Prescription Only", form: "Liquid / Solution",   unit: "mL",         group: "Other Controlled" },
+];
+
+// ── State ──
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxGYR9mpfEWL5UQasfQ0WPFeIgLq1s1dyAFOrwBP5NFuEtsfqfJ2J-Z_-tGvwJ-YeGf/exec';
+let entries = [];
+let uploadedFiles = [];
+let entryCounter = 1000;
+let activeFilter = 'all';
+let customDrugs = [];
+
+try {
+  entries      = JSON.parse(localStorage.getItem('ddr_entries') || '[]');
+  entryCounter = parseInt(localStorage.getItem('ddr_counter') || '1000');
+  customDrugs  = JSON.parse(localStorage.getItem('ddr_custom_drugs') || '[]');
+} catch(e) { entries = []; customDrugs = []; }
+
+// ── Auth ──
+const ADMIN_PW = '@Kipk@0098@';
+const STAFF_PW = 'Anchor@2026';
+let currentRole = null;
+let selectedRole = 'staff';
+
+function selectRole(role) {
+  selectedRole = role;
+  document.getElementById('role-staff').classList.toggle('selected', role==='staff');
+  document.getElementById('role-admin').classList.toggle('selected', role==='admin');
+  document.getElementById('pw-label').textContent = role==='admin' ? 'ADMIN PASSWORD' : 'STAFF PIN';
+  document.getElementById('login-pw').value = '';
+  document.getElementById('login-error').textContent = '';
+  document.getElementById('login-pw').focus();
+}
+
+function togglePw() {
+  const el = document.getElementById('login-pw');
+  el.type = el.type === 'password' ? 'text' : 'password';
+}
+
+function doLogin() {
+  const pw = document.getElementById('login-pw').value;
+  const err = document.getElementById('login-error');
+  if (selectedRole === 'admin' && pw === ADMIN_PW) {
+    currentRole = 'admin'; applyRole();
+  } else if (selectedRole === 'staff' && pw === STAFF_PW) {
+    currentRole = 'staff'; applyRole();
+  } else {
+    err.textContent = '✕ Incorrect password. Please try again.';
+    document.getElementById('login-pw').value = '';
+    document.getElementById('login-pw').focus();
+  }
+}
+
+function applyRole() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.body.style.overflow = '';
+  // Show/hide admin-only elements
+  const adminEls = document.querySelectorAll('.admin-only');
+  adminEls.forEach(el => el.style.display = currentRole==='admin' ? '' : 'none');
+  // Role badge
+  const badge = document.getElementById('role-badge-el');
+  badge.textContent = currentRole==='admin' ? '🔑 Admin' : '👤 Staff';
+  badge.className = 'role-badge ' + currentRole;
+  // Lock certain form fields for staff
+  if (currentRole === 'staff') lockAdminFields();
+  // Retry any failed backups silently
+  setTimeout(retryBackupQueue, 2000);
+  // Show read-only banner on register for staff
+  const readonlyBanner = document.getElementById('readonly-banner');
+  if (readonlyBanner) readonlyBanner.style.display = currentRole==='staff' ? 'flex' : 'none';
+}
+
+function lockAdminFields() {
+  // Staff have full access to all form fields - no restrictions on entry
+}
+
+function doLogout() {
+  currentRole = null;
+  selectedRole = 'staff';
+  document.getElementById('login-pw').value = '';
+  document.getElementById('login-error').textContent = '';
+  document.getElementById('role-staff').classList.add('selected');
+  document.getElementById('role-admin').classList.remove('selected');
+  document.getElementById('pw-label').textContent = 'STAFF PIN';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  // Reset tab to form
+  switchTab('form');
+}
+
+
+
+function allDrugs() {
+  return [...PRESET_DRUGS, ...customDrugs];
+}
+window.addEventListener('load', () => {
+  const now = new Date();
+  document.getElementById('entry_date').value = now.toISOString().split('T')[0];
+  document.getElementById('entry_time').value = now.toTimeString().slice(0,5);
+  generateRef();
+  initPickerEvents();
+});
+
+function generateRef() {
+  const d = new Date();
+  document.getElementById('ref_no').value =
+    `DDR-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}-${String(entryCounter).padStart(4,'0')}`;
+}
+
+// ── Tabs ──
+function switchTab(tab) {
+  document.getElementById('tab-form').classList.toggle('active', tab==='form');
+  document.getElementById('tab-sheet').classList.toggle('active', tab==='sheet');
+  document.getElementById('form-view').style.display = tab==='form' ? 'block' : 'none';
+  document.getElementById('sheet-view').style.display = tab==='sheet' ? 'block' : 'none';
+  if (tab==='sheet') { loadEntries(); }
+}
+
+// ══════════════════════════════════════════
+// DRUG PICKER MODAL
+// ══════════════════════════════════════════
+function openPicker() {
+  renderPickerList('');
+  document.getElementById('picker-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('picker-search-input').focus(), 80);
+}
+function closePicker() {
+  document.getElementById('picker-overlay').classList.remove('open');
+  document.getElementById('picker-search-input').value = '';
+}
+
+function renderPickerList(query) {
+  const q = query.trim().toLowerCase();
+  const list = document.getElementById('picker-list');
+  const drugs = allDrugs().filter(d => !q || d.name.toLowerCase().includes(q));
+
+  if (!drugs.length) {
+    list.innerHTML = `<div class="picker-empty">No drugs match "<strong>${query}</strong>"<br>Use ⚙ Manage to add it.</div>`;
+    return;
+  }
+
+  // Group
+  const groups = {};
+  drugs.forEach(d => {
+    if (!groups[d.group]) groups[d.group] = [];
+    groups[d.group].push(d);
+  });
+
+  let html = '';
+  Object.entries(groups).forEach(([grp, items]) => {
+    html += `<div class="picker-group-label">${grp}</div>`;
+    items.forEach(d => {
+      const schShort = d.class.includes('Schedule 8') ? 'Sch 8' : d.class.includes('Schedule 4') ? 'Sch 4' : d.class.split('—')[0].trim();
+      html += `<div class="picker-item" data-name="${d.name.replace(/"/g,'&quot;')}">
+        <span class="pi-name">${d.name}</span>
+        <span class="pi-badge">${schShort}</span>
+      </div>`;
+    });
+  });
+  list.innerHTML = html;
+
+  // Attach events via addEventListener (reliable on all browsers/devices)
+  list.querySelectorAll('.picker-item').forEach(el => {
+    el.addEventListener('click', function() {
+      pickDrug(this.dataset.name);
+    });
+    el.addEventListener('touchend', function(e) {
+      e.preventDefault();
+      pickDrug(this.dataset.name);
+    });
+  });
+}
+
+function pickDrug(name) {
+  const drug = allDrugs().find(d => d.name === name);
+  document.getElementById('drug_name').value = name;
+  closePicker();
+  if (drug) {
+    const classEl = document.getElementById('drug_class');
+    const formEl  = document.getElementById('dosage_form');
+    const unitEl  = document.getElementById('unit');
+    [...classEl.options].forEach(o => { if (o.value === drug.class) o.selected = true; });
+    [...formEl.options].forEach(o  => { if (o.value === drug.form)  o.selected = true; });
+    [...unitEl.options].forEach(o  => { if (o.value === drug.unit)  o.selected = true; });
+  }
+  updateBalancePreview();
+}
+
+// Init picker events after DOM ready
+function initPickerEvents() {
+  document.getElementById('picker-search-input').addEventListener('input', function() {
+    renderPickerList(this.value);
+  });
+  document.getElementById('picker-close-btn').addEventListener('click', closePicker);
+  document.getElementById('picker-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closePicker();
+  });
+}
+
+// ══════════════════════════════════════════
+// MANAGE DRUGS MODAL
+// ══════════════════════════════════════════
+function openManage() {
+  renderManageList();
+  document.getElementById('mgmt-overlay').classList.add('open');
+}
+function closeManage() { document.getElementById('mgmt-overlay').classList.remove('open'); }
+function closeMgmtOutside(e) { if (e.target === document.getElementById('mgmt-overlay')) closeManage(); }
+
+function addCustomDrug() {
+  const nameEl  = document.getElementById('mgmt-new-name');
+  const classEl = document.getElementById('mgmt-new-class');
+  const name = nameEl.value.trim();
+  if (!name) { nameEl.focus(); return; }
+  if (allDrugs().some(d => d.name.toLowerCase() === name.toLowerCase())) {
+    alert('A drug with that name already exists.');  return;
+  }
+  customDrugs.push({ name, class: classEl.value.trim() || 'Schedule 8 — Controlled Drug', form: 'Tablet', unit: 'Tablet(s)', group: 'Custom' });
+  localStorage.setItem('ddr_custom_drugs', JSON.stringify(customDrugs));
+  nameEl.value = ''; classEl.value = '';
+  renderManageList();
+  showToast(`✓ "${name}" added to drug list`, 'success');
+}
+
+function removeCustomDrug(name) {
+  if (!confirm(`Remove "${name}" from the custom list?`)) return;
+  customDrugs = customDrugs.filter(d => d.name !== name);
+  localStorage.setItem('ddr_custom_drugs', JSON.stringify(customDrugs));
+  renderManageList();
+}
+
+function renderManageList() {
+  const customList = document.getElementById('mgmt-custom-list');
+  const presetList = document.getElementById('mgmt-preset-list');
+  if (!customDrugs.length) {
+    customList.innerHTML = `<div style="font-size:12px;color:var(--text-muted);font-family:var(--mono);padding:8px 0">No custom drugs yet.</div>`;
+  } else {
+    customList.innerHTML = customDrugs.map(d => `
+      <div class="mgmt-item">
+        <div><div class="mi-name">${d.name}</div><div class="mi-meta">${d.class}</div></div>
+        <button class="mi-del" onclick="removeCustomDrug(${JSON.stringify(d.name)})" title="Remove">✕</button>
+      </div>`).join('');
+  }
+  presetList.innerHTML = PRESET_DRUGS.map(d => `
+    <div class="mgmt-item">
+      <div><div class="mi-name">${d.name}</div><div class="mi-meta">${d.class} · ${d.group}</div></div>
+    </div>`).join('');
+}
+
+// ── Balance logic ──
+const IN_TYPES  = ['received','returned'];
+const OUT_TYPES = ['dispensed','administered','destroyed','transfer'];
+function isInType(type)  { return IN_TYPES.includes(type); }
+function isOutType(type) { return OUT_TYPES.includes(type); }
+
+function getCurrentBalance(drugName) {
+  if (!drugName) return null;
+  const key = drugName.trim().toLowerCase();
+  const drugEntries = [...entries].filter(e => e.drug_name.trim().toLowerCase() === key).reverse();
+  let bal = 0;
+  drugEntries.forEach(e => {
+    const qty = parseFloat(e.quantity) || 0;
+    if (isInType(e.transaction_type)) bal += qty;
+    else if (isOutType(e.transaction_type)) bal -= qty;
+    else if (e.transaction_type === 'adjustment') bal = qty;
+  });
+  return bal;
+}
+
+function computeNewBalance(drugName, txType, qty) {
+  const current = getCurrentBalance(drugName) || 0;
+  const q = parseFloat(qty) || 0;
+  if (isInType(txType)) return current + q;
+  if (isOutType(txType)) return current - q;
+  if (txType === 'adjustment') return q;
+  return current;
+}
+
+function buildRunningBalances() {
+  const chrono = [...entries].reverse();
+  const balances = new Array(entries.length);
+  const tempBal = {};
+  chrono.forEach((e, chronoIdx) => {
+    const key = e.drug_name.trim().toLowerCase();
+    if (!(key in tempBal)) tempBal[key] = 0;
+    const qty = parseFloat(e.quantity) || 0;
+    if (isInType(e.transaction_type)) tempBal[key] += qty;
+    else if (isOutType(e.transaction_type)) tempBal[key] -= qty;
+    else if (e.transaction_type === 'adjustment') tempBal[key] = qty;
+    const entryIdx = entries.length - 1 - chronoIdx;
+    balances[entryIdx] = { balance: tempBal[key] };
+  });
+  return balances;
+}
+
+// ── Balance Preview ──
+function updateBalancePreview() {
+  const drugName = document.getElementById('drug_name').value.trim();
+  const txType   = document.getElementById('transaction_type').value;
+  const qty      = document.getElementById('quantity').value;
+  const bpDrug    = document.getElementById('bp-drug');
+  const bpCurrent = document.getElementById('bp-current');
+  const bpAfter   = document.getElementById('bp-after');
+  if (!drugName) { bpDrug.textContent='— Select drug above —'; bpCurrent.textContent='—'; bpAfter.textContent=''; return; }
+  const current = getCurrentBalance(drugName);
+  const unit = document.getElementById('unit').value || '';
+  bpDrug.textContent = drugName;
+  const isNew = (current===0 && !entries.some(e=>e.drug_name.trim().toLowerCase()===drugName.toLowerCase()));
+  if (isNew) { bpCurrent.textContent='New drug'; bpCurrent.className='bl-num positive'; }
+  else { bpCurrent.textContent=`${current} ${unit}`; bpCurrent.className='bl-num '+(current>0?'positive':current===0?'zero':'neg'); }
+  if (txType && qty) {
+    const after = computeNewBalance(drugName, txType, qty);
+    bpAfter.textContent = `→ After: ${after} ${unit}`;
+    bpAfter.className = 'bl-after '+(after>0?'positive':after===0?'zero':'low');
+  } else { bpAfter.textContent=''; }
+}
+
+// ── File Upload ──
+const fileInput  = document.getElementById('file-input');
+const uploadZone = document.getElementById('upload-zone');
+const previewsEl = document.getElementById('image-previews');
+fileInput.addEventListener('change', e => handleFiles(e.target.files));
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop', e => { e.preventDefault(); uploadZone.classList.remove('drag-over'); handleFiles(e.dataTransfer.files); });
+function handleFiles(files) {
+  const arr = Array.from(files);
+  if (uploadedFiles.length + arr.length > 5) { showToast('Max 5 files allowed','error'); return; }
+  arr.forEach(file => {
+    if (file.size > 10*1024*1024) { showToast(`${file.name} exceeds 10MB`,'error'); return; }
+    const reader = new FileReader();
+    reader.onload = e => { uploadedFiles.push({name:file.name,dataUrl:e.target.result,type:file.type}); renderPreviews(); };
+    reader.readAsDataURL(file);
+  });
+}
+function renderPreviews() {
+  previewsEl.innerHTML='';
+  uploadedFiles.forEach((f,i)=>{
+    const div=document.createElement('div'); div.className='preview-item';
+    div.innerHTML=(f.type&&f.type.startsWith('image/'))?`<img src="${f.dataUrl}" alt="${f.name}">`:`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:28px;background:#f5f2ee;">📄</div>`;
+    div.innerHTML+=`<div class="preview-label">${f.name}</div><button class="preview-remove" onclick="removeFile(${i})">✕</button>`;
+    previewsEl.appendChild(div);
+  });
+}
+function removeFile(i) { uploadedFiles.splice(i,1); renderPreviews(); }
+
+// ── Parse sheet row to entry object ──
+// ── Load entries from localStorage ──
+function loadEntries() {
+  try { entries = JSON.parse(localStorage.getItem('ddr_entries') || '[]'); } catch(e) { entries = []; }
+  if (entries.length) {
+    const nums = entries.map(e => parseInt((e.ref||'').split('-')[2]||0)).filter(n=>!isNaN(n));
+    if (nums.length) entryCounter = Math.max(...nums) + 1;
+  }
+  renderTable();
+}
+
+// ── Background backup to Google Sheets (silent, non-blocking) ──
+function backupToSheet(entry) {
+  if (!SHEET_URL) return;
+  try {
+    const data = encodeURIComponent(JSON.stringify({
+      ref:entry.ref, date:entry.date, time:entry.time,
+      drug_name:entry.drug_name, drug_class:entry.drug_class,
+      dosage_form:entry.dosage_form, strength:entry.strength,
+      batch_no:entry.batch_no, expiry_date:entry.expiry_date,
+      supplier:entry.supplier, transaction_type:entry.transaction_type,
+      quantity:entry.quantity, unit:entry.unit,
+      balance_after:entry.balance_after, patient:entry.patient,
+      prescriber:entry.prescriber, rx_no:entry.rx_no,
+      officer:entry.officer, location:entry.location,
+      notes:entry.notes, image_count:entry.images?entry.images.length:0,
+      timestamp:entry.timestamp
+    }));
+    fetch(SHEET_URL + '?action=add&data=' + data)
+      .then(r => r.json())
+      .then(result => {
+        if (result.success) showToast('☁ Backed up to Google Sheets', 'success');
+      })
+      .catch(() => {
+        // Silent fail — data is safe in localStorage
+        queueBackup(entry);
+      });
+  } catch(e) {}
+}
+
+// ── Queue failed backups to retry later ──
+function queueBackup(entry) {
+  try {
+    const queue = JSON.parse(localStorage.getItem('ddr_backup_queue') || '[]');
+    queue.push(entry);
+    localStorage.setItem('ddr_backup_queue', JSON.stringify(queue));
+  } catch(e) {}
+}
+
+// ── Retry any queued backups (called on load) ──
+function retryBackupQueue() {
+  try {
+    const queue = JSON.parse(localStorage.getItem('ddr_backup_queue') || '[]');
+    if (!queue.length) return;
+    queue.forEach(entry => backupToSheet(entry));
+    localStorage.setItem('ddr_backup_queue', '[]');
+  } catch(e) {}
+}
+
+// ── Submit — saves locally instantly, backs up to sheet in background ──
+function submitForm() {
+  const required=['entry_date','entry_time','drug_name','drug_class','dosage_form','strength','transaction_type','quantity','officer'];
+  let missing=false;
+  required.forEach(id=>{ const el=document.getElementById(id); if(!el.value.trim()){el.style.borderColor='var(--red)';missing=true;}else el.style.borderColor=''; });
+  if(missing){showToast('Fill in all required fields','error');return;}
+
+  const txType=document.getElementById('transaction_type').value;
+  const qty=parseFloat(document.getElementById('quantity').value)||0;
+  const drugName=document.getElementById('drug_name').value.trim();
+  const newBal=computeNewBalance(drugName,txType,qty);
+
+  if(isOutType(txType)){
+    const current=getCurrentBalance(drugName);
+    if(current!==null&&current<qty){
+      if(!confirm(`⚠ Dispensing ${qty} but balance is ${current}. Results in ${newBal}. Continue?`))return;
+    }
+  }
+
+  const entry={
+    ref:document.getElementById('ref_no').value,
+    date:document.getElementById('entry_date').value,
+    time:document.getElementById('entry_time').value,
+    drug_name:drugName,
+    drug_class:document.getElementById('drug_class').value,
+    dosage_form:document.getElementById('dosage_form').value,
+    strength:document.getElementById('strength').value,
+    batch_no:document.getElementById('batch_no').value,
+    expiry_date:document.getElementById('expiry_date').value,
+    supplier:document.getElementById('supplier').value,
+    transaction_type:txType, quantity:qty,
+    unit:document.getElementById('unit').value,
+    balance_after:newBal,
+    patient:document.getElementById('patient').value,
+    prescriber:document.getElementById('prescriber').value,
+    rx_no:document.getElementById('rx_no').value,
+    officer:document.getElementById('officer').value,
+    location:document.getElementById('location').value,
+    notes:document.getElementById('notes').value,
+    images:uploadedFiles.map(f=>({name:f.name,dataUrl:f.dataUrl,type:f.type})),
+    timestamp:new Date().toISOString()
+  };
+
+  // Save to localStorage INSTANTLY
+  entries.unshift(entry); entryCounter++;
+  try {
+    localStorage.setItem('ddr_entries', JSON.stringify(entries));
+    localStorage.setItem('ddr_counter', String(entryCounter));
+  } catch(e) {}
+
+  showToast(`✓ Saved — Balance: ${newBal} ${entry.unit}`, 'success');
+  clearForm(); generateRef();
+
+  // Backup to Google Sheets silently in background
+  backupToSheet(entry);
+}
+
+function clearForm() {
+  ['drug_name','batch_no','supplier','quantity','patient','prescriber','rx_no','officer','location','notes'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='';});
+  ['drug_class','dosage_form','transaction_type'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('expiry_date').value='';
+  uploadedFiles=[]; renderPreviews(); document.getElementById('file-input').value='';
+  const now=new Date(); document.getElementById('entry_date').value=now.toISOString().split('T')[0]; document.getElementById('entry_time').value=now.toTimeString().slice(0,5);
+  updateBalancePreview();
+}
+
+// ── Render Table ──
+function renderTable() {
+  const tbody=document.getElementById('register-body');
+  const emptyState=document.getElementById('empty-state');
+  const today=new Date().toISOString().split('T')[0];
+  const drugs=[...new Set(entries.map(e=>e.drug_name.trim()))];
+  document.getElementById('stat-total').textContent=entries.length;
+  document.getElementById('stat-today').textContent=entries.filter(e=>e.date===today).length;
+  document.getElementById('stat-drugs').textContent=drugs.length;
+  const filtersEl=document.getElementById('drug-filters');
+  filtersEl.innerHTML='';
+  if(drugs.length){
+    const allPill=document.createElement('button'); allPill.className='drug-pill'+(activeFilter==='all'?' active':''); allPill.textContent='All drugs'; allPill.onclick=()=>{activeFilter='all';renderTable();}; filtersEl.appendChild(allPill);
+    drugs.forEach(d=>{const bal=getCurrentBalance(d);const p=document.createElement('button');p.className='drug-pill'+(activeFilter===d?' active':'');p.textContent=`${d} (${bal})`;p.onclick=()=>{activeFilter=d;renderTable();};filtersEl.appendChild(p);});
+  }
+  const filtered=activeFilter==='all'?entries:entries.filter(e=>e.drug_name.trim()===activeFilter);
+  if(!filtered.length){tbody.innerHTML='';emptyState.style.display='block';return;}
+  emptyState.style.display='none';
+  const allBalances=buildRunningBalances();
+  const typeLabels={received:'Received',dispensed:'Dispensed',administered:'Administered',returned:'Returned',destroyed:'Destroyed',adjustment:'Adjustment',transfer:'Transfer'};
+  const typePill={received:'pill-in',returned:'pill-in',dispensed:'pill-out',administered:'pill-out',destroyed:'pill-out',transfer:'pill-out',adjustment:'pill-adj'};
+  tbody.innerHTML=filtered.map(e=>{
+    const origIdx=entries.indexOf(e);
+    const balData=allBalances[origIdx]||{};
+    const bal=balData.balance!==undefined?balData.balance:e.balance_after;
+    const balClass=bal>0?'pos':bal===0?'zero':'neg';
+    const qty=parseFloat(e.quantity)||0;
+    const rcvCell=isInType(e.transaction_type)?`<span class="rcv-cell">+${qty} ${e.unit}</span>`:`<span style="color:var(--border)">—</span>`;
+    const dspCell=isOutType(e.transaction_type)?`<span class="dsp-cell">−${qty} ${e.unit}</span>`:`<span style="color:var(--border)">—</span>`;
+    const imgCell=e.images&&e.images.length?e.images.filter(f=>f.type&&f.type.startsWith('image/')).slice(0,2).map(f=>`<img class="td-img" src="${f.dataUrl}" title="${f.name}" onclick="openModal('${f.dataUrl}')">`).join('')+(e.images.length>2?`<span style="font-size:11px;font-family:var(--mono);color:var(--text-muted)">+${e.images.length-2}</span>`:''): `<span class="td-img-none">—</span>`;
+    return `<tr>
+      <td class="td-id">${e.ref}</td>
+      <td style="font-family:var(--mono);font-size:11px;white-space:nowrap">${e.date}<br><span style="color:var(--text-muted)">${e.time}</span></td>
+      <td class="td-drug">${e.drug_name}</td>
+      <td style="font-family:var(--mono);font-size:11px">${e.strength||'—'}</td>
+      <td style="font-size:12px">${e.dosage_form||'—'}</td>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--text-muted)">${e.batch_no||'—'}</td>
+      <td><span class="pill ${typePill[e.transaction_type]||'pill-adj'}">${typeLabels[e.transaction_type]||e.transaction_type}</span></td>
+      <td>${rcvCell}</td><td>${dspCell}</td>
+      <td><span class="bal-cell ${balClass}">${bal!==undefined?bal:'—'} ${e.unit}</span></td>
+      <td style="font-size:12px">${e.patient||'—'}</td>
+      <td style="font-size:12px">${e.prescriber||'—'}</td>
+      <td style="font-size:12px;font-weight:500">${e.officer}</td>
+      <td style="font-size:11px;max-width:140px;color:var(--text-muted)">${e.notes||'—'}</td>
+      <td style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;min-width:60px">${imgCell}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Export CSV ──
+function exportCSV() {
+  if(!entries.length){showToast('No entries to export','error');return;}
+  const balances=buildRunningBalances();
+  const cols=['ref','date','time','drug_name','strength','dosage_form','batch_no','expiry_date','drug_class','supplier','transaction_type','quantity','unit','running_balance','patient','prescriber','rx_no','officer','location','notes'];
+  const header=cols.join(',');
+  const rows=entries.map((e,i)=>{const bal=balances[i]?balances[i].balance:'';const row={...e,running_balance:bal};return cols.map(c=>`"${(row[c]!==undefined?row[c]:'').toString().replace(/"/g,'""')}"`).join(',');});
+  const csv=[header,...rows].join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`DDR_Export_${new Date().toISOString().split('T')[0]}.csv`; a.click();
+  showToast('CSV exported','success');
+}
+
+// ── Modal ──
+function openModal(src){document.getElementById('modal-img-el').src=src;document.getElementById('img-modal').classList.add('open');}
+function closeModal(){document.getElementById('img-modal').classList.remove('open');}
+
+// ── Toast ──
+function showToast(msg,type=''){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show '+type;setTimeout(()=>t.className='toast',3500);}
+
+// ══════════════════════════════════════════
+// PWA — Service Worker & Install Prompt
+// ══════════════════════════════════════════
+let deferredInstallPrompt = null;
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('SW registered:', reg.scope))
+      .catch(err => console.log('SW registration failed:', err));
+  });
+}
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  // Show install banner after 3 seconds
+  setTimeout(() => {
+    const banner = document.getElementById('install-banner');
+    if (banner) banner.classList.add('show');
+  }, 3000);
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const installBtn = document.getElementById('install-btn');
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        dismissInstall();
+        showToast('✓ App installed successfully!', 'success');
+      }
+      deferredInstallPrompt = null;
+    });
+  }
+});
+
+window.addEventListener('appinstalled', () => {
+  dismissInstall();
+  deferredInstallPrompt = null;
+});
+
+function dismissInstall() {
+  const banner = document.getElementById('install-banner');
+  if (banner) banner.classList.remove('show');
+}
+</script>
+</body>
+</html>
